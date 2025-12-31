@@ -1,0 +1,235 @@
+--[[====================================
+ FULL MIXED ADMIN HUB (EXECUTOR)
+ Pages: 1 Movement | 2 Utility | 3 Morphs
+ Loader + Floating Toggle Button
+ Mobile Friendly
+====================================]]--
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UIS = game:GetService("UserInputService")
+local player = Players.LocalPlayer
+
+--================ LOADER =================--
+local loaderGui = Instance.new("ScreenGui", game.CoreGui)
+loaderGui.Name = "LoaderGui"
+
+local loaderFrame = Instance.new("Frame", loaderGui)
+loaderFrame.Size = UDim2.new(0.6,0,0.15,0)
+loaderFrame.Position = UDim2.new(0.2,0,0.45,0)
+loaderFrame.BackgroundColor3 = Color3.fromRGB(20,20,20)
+loaderFrame.BorderSizePixel = 0
+Instance.new("UICorner", loaderFrame).CornerRadius = UDim.new(0,16)
+
+local barBg = Instance.new("Frame", loaderFrame)
+barBg.Size = UDim2.new(0.9,0,0.3,0)
+barBg.Position = UDim2.new(0.05,0,0.55,0)
+barBg.BackgroundColor3 = Color3.fromRGB(40,40,40)
+barBg.BorderSizePixel = 0
+Instance.new("UICorner", barBg).CornerRadius = UDim.new(0,12)
+
+local bar = Instance.new("Frame", barBg)
+bar.Size = UDim2.new(0,0,1,0)
+bar.BackgroundColor3 = Color3.fromRGB(170,0,0)
+bar.BorderSizePixel = 0
+Instance.new("UICorner", bar).CornerRadius = UDim.new(0,12)
+
+local title = Instance.new("TextLabel", loaderFrame)
+title.Size = UDim2.new(1,0,0.4,0)
+title.Text = "Loading Admin Hub..."
+title.TextColor3 = Color3.new(1,1,1)
+title.TextScaled = true
+title.Font = Enum.Font.GothamBold
+title.BackgroundTransparency = 1
+
+for i = 1,100 do
+	bar.Size = UDim2.new(i/100,0,1,0)
+	task.wait(0.015)
+end
+
+loaderGui:Destroy()
+
+--================ FLOATING BUTTON =================--
+local toggleGui = Instance.new("ScreenGui", game.CoreGui)
+toggleGui.Name = "ToggleGui"
+
+local circle = Instance.new("TextButton", toggleGui)
+circle.Size = UDim2.new(0,60,0,60)
+circle.Position = UDim2.new(0.05,0,0.5,0)
+circle.Text = "≡"
+circle.TextScaled = true
+circle.Font = Enum.Font.GothamBold
+circle.TextColor3 = Color3.new(1,1,1)
+circle.BackgroundColor3 = Color3.fromRGB(170,0,0)
+circle.BorderSizePixel = 0
+circle.Active = true
+circle.Draggable = true
+Instance.new("UICorner", circle).CornerRadius = UDim.new(1,0)
+
+--================ MAIN GUI =================--
+local gui = Instance.new("ScreenGui", game.CoreGui)
+gui.Name = "AdminHub"
+gui.Enabled = false
+
+local main = Instance.new("Frame", gui)
+main.Size = UDim2.new(0.85,0,0.6,0)
+main.Position = UDim2.new(0.075,0,0.2,0)
+main.BackgroundColor3 = Color3.fromRGB(18,18,18)
+main.BorderSizePixel = 0
+main.Active = true
+main.Draggable = true
+Instance.new("UICorner", main).CornerRadius = UDim.new(0,20)
+
+--================ TABS =================--
+local currentPage = 1
+local pages = {}
+
+local function makeTab(text, x)
+	local b = Instance.new("TextButton", main)
+	b.Size = UDim2.new(0.3,0,0.1,0)
+	b.Position = UDim2.new(x,0,0.02,0)
+	b.Text = text
+	b.TextScaled = true
+	b.Font = Enum.Font.GothamBold
+	b.TextColor3 = Color3.new(1,1,1)
+	b.BackgroundColor3 = Color3.fromRGB(40,40,40)
+	b.BorderSizePixel = 0
+	Instance.new("UICorner", b).CornerRadius = UDim.new(0,12)
+	return b
+end
+
+local tab1 = makeTab("Page 1",0.02)
+local tab2 = makeTab("Page 2",0.35)
+local tab3 = makeTab("Page 3",0.68)
+
+local function makePage()
+	local f = Instance.new("Frame", main)
+	f.Size = UDim2.new(1,0,0.8,0)
+	f.Position = UDim2.new(0,0,0.18,0)
+	f.BackgroundTransparency = 1
+	f.Visible = false
+	return f
+end
+
+pages[1] = makePage()
+pages[2] = makePage()
+pages[3] = makePage()
+pages[1].Visible = true
+
+local function switchPage(n)
+	for i,v in pairs(pages) do v.Visible = false end
+	pages[n].Visible = true
+	currentPage = n
+end
+
+tab1.MouseButton1Click:Connect(function() switchPage(1) end)
+tab2.MouseButton1Click:Connect(function() switchPage(2) end)
+tab3.MouseButton1Click:Connect(function() switchPage(3) end)
+
+--================ BUTTON MAKER =================--
+local function btn(parent,text,y)
+	local b = Instance.new("TextButton", parent)
+	b.Size = UDim2.new(0.9,0,0.14,0)
+	b.Position = UDim2.new(0.05,0,y,0)
+	b.Text = text
+	b.TextScaled = true
+	b.Font = Enum.Font.Gotham
+	b.TextColor3 = Color3.new(1,1,1)
+	b.BackgroundColor3 = Color3.fromRGB(45,45,45)
+	b.BorderSizePixel = 0
+	Instance.new("UICorner", b).CornerRadius = UDim.new(0,14)
+	return b
+end
+
+--================ PAGE 1 (MOVEMENT) =================--
+local speed,jump,noclip,fly = false,false,false,false
+local bv,bg
+
+btn(pages[1],"Speed",0.02).MouseButton1Click:Connect(function()
+	speed = not speed
+	player.Character.Humanoid.WalkSpeed = speed and 50 or 16
+end)
+
+btn(pages[1],"Jump",0.18).MouseButton1Click:Connect(function()
+	jump = not jump
+	player.Character.Humanoid.JumpPower = jump and 120 or 50
+end)
+
+btn(pages[1],"Noclip",0.34).MouseButton1Click:Connect(function()
+	noclip = not noclip
+end)
+
+btn(pages[1],"Fly",0.50).MouseButton1Click:Connect(function()
+	fly = not fly
+	local hrp = player.Character.HumanoidRootPart
+	if fly then
+		bg = Instance.new("BodyGyro",hrp)
+		bg.MaxTorque = Vector3.new(9e9,9e9,9e9)
+		bv = Instance.new("BodyVelocity",hrp)
+		bv.MaxForce = Vector3.new(9e9,9e9,9e9)
+	else
+		if bg then bg:Destroy() end
+		if bv then bv:Destroy() end
+	end
+end)
+
+RunService.Stepped:Connect(function()
+	if noclip then
+		for _,v in pairs(player.Character:GetDescendants()) do
+			if v:IsA("BasePart") then v.CanCollide = false end
+		end
+	end
+	if fly and bv and bg then
+		bg.CFrame = workspace.CurrentCamera.CFrame
+		bv.Velocity = workspace.CurrentCamera.CFrame.LookVector * 60
+	end
+end)
+
+--================ PAGE 2 (UTILITY) =================--
+btn(pages[2],"Low Gravity",0.02).MouseButton1Click:Connect(function()
+	workspace.Gravity = workspace.Gravity == 196.2 and 50 or 196.2
+end)
+
+btn(pages[2],"Freeze",0.18).MouseButton1Click:Connect(function()
+	local hrp = player.Character.HumanoidRootPart
+	hrp.Anchored = not hrp.Anchored
+end)
+
+btn(pages[2],"Spin",0.34).MouseButton1Click:Connect(function()
+	local hrp = player.Character.HumanoidRootPart
+	hrp.CFrame = hrp.CFrame * CFrame.Angles(0,math.rad(360),0)
+end)
+
+btn(pages[2],"RGB",0.50).MouseButton1Click:Connect(function()
+	for _,v in pairs(player.Character:GetChildren()) do
+		if v:IsA("BasePart") then
+			v.Color = Color3.fromHSV(tick()%5/5,1,1)
+		end
+	end
+end)
+
+--================ PAGE 3 (MORPHS) =================--
+local function morph(color)
+	for _,v in pairs(player.Character:GetChildren()) do
+		if v:IsA("BasePart") then
+			v.Color = color
+		end
+	end
+end
+
+btn(pages[3],"Become c00lkidd",0.1).MouseButton1Click:Connect(function()
+	morph(Color3.fromRGB(170,0,0))
+end)
+
+btn(pages[3],"Become 1x1x1x1",0.3).MouseButton1Click:Connect(function()
+	morph(Color3.fromRGB(0,0,0))
+end)
+
+btn(pages[3],"Become Guest 666",0.5).MouseButton1Click:Connect(function()
+	morph(Color3.fromRGB(255,255,255))
+end)
+
+--================ TOGGLE =================--
+circle.MouseButton1Click:Connect(function()
+	gui.Enabled = not gui.Enabled
+end)
